@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ストップウォッチ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f0f0f;
+      font-family: 'Helvetica Neue', sans-serif;
+      color: #fff;
+    }
+    .container { text-align: center; }
+    .display {
+      font-size: 96px;
+      font-weight: 200;
+      letter-spacing: 4px;
+      margin-bottom: 48px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ms { font-size: 48px; color: #888; }
+    .buttons {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    button {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.1s;
+    }
+    button:active { transform: scale(0.95); }
+    #startBtn { background: #30d158; color: #000; font-weight: 600; }
+    #resetBtn { background: #2c2c2e; color: #fff; }
+    #lapBtn { background: #2c2c2e; color: #fff; }
+    button:disabled { opacity: 0.3; cursor: default; }
+    .laps {
+      max-height: 240px;
+      overflow-y: auto;
+      width: 320px;
+      margin: 0 auto;
+    }
+    .lap {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #2c2c2e;
+      font-size: 16px;
+      color: #ccc;
+    }
+    .lap:first-child { border-top: 1px solid #2c2c2e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="display">
+      <span id="time">00:00</span><span class="ms">.<span id="ms">00</span></span>
+    </div>
+    <div class="buttons">
+      <button id="resetBtn" onclick="reset()">リセット</button>
+      <button id="startBtn" onclick="start()">スタート</button>
+      <button id="lapBtn" onclick="lap()" disabled>ラップ</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime, elapsed = 0, timer, running = false, lapCount = 0, lapStart = 0;
+
+    function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+
+    function format(ms) {
+      const m = Math.floor(ms / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const cs = Math.floor((ms % 1000) / 10);
+      return { main: `${pad(m)}:${pad(s)}`, ms: pad(cs) };
+    }
+
+    function update() {
+      elapsed = Date.now() - startTime;
+      const f = format(elapsed);
+      document.getElementById('time').textContent = f.main;
+      document.getElementById('ms').textContent = f.ms;
+    }
+
+    function start() {
+      if (running) {
+        clearInterval(timer);
+        running = false;
+        document.getElementById('startBtn').textContent = 'スタート';
+        document.getElementById('startBtn').style.background = '#30d158';
+        document.getElementById('lapBtn').disabled = true;
+      } else {
+        startTime = Date.now() - elapsed;
+        if (lapStart === 0) lapStart = startTime;
+        timer = setInterval(update, 10);
+        running = true;
+        document.getElementById('startBtn').textContent = 'ストップ';
+        document.getElementById('startBtn').style.background = '#ff9f0a';
+        document.getElementById('lapBtn').disabled = false;
+      }
+    }
+
+    function reset() {
+      clearInterval(timer);
+      running = false;
+      elapsed = 0; lapCount = 0; lapStart = 0;
+      document.getElementById('time').textContent = '00:00';
+      document.getElementById('ms').textContent = '00';
+      document.getElementById('startBtn').textContent = 'スタート';
+      document.getElementById('startBtn').style.background = '#30d158';
+      document.getElementById('lapBtn').disabled = true;
+      document.getElementById('laps').innerHTML = '';
+    }
+
+    function lap() {
+      lapCount++;
+      const lapTime = elapsed - lapStart;
+      lapStart = elapsed;
+      const f = format(lapTime);
+      const div = document.createElement('div');
+      div.className = 'lap';
+      div.innerHTML = `<span>ラップ ${lapCount}</span><span>${f.main}.${f.ms}</span>`;
+      document.getElementById('laps').prepend(div);
+    }
+  </script>
+</body>
+</html>
